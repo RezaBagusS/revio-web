@@ -1,0 +1,63 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { verifyDuitkuCallbackSignature } from '@/lib/duitku';
+import {
+  createUser,
+  findTransactionByOrderId,
+  findUserByEmail,
+  generateLicenseKey,
+  updateTransactionStatus,
+  updateUserCreditsAndLastUsed,
+} from '@/lib/sheets';
+import { sendLicenseEmail } from '@/lib/resend';
+
+export async function POST(req: NextRequest) {
+  try {
+    const formData = await req.formData();
+    const merchantCode = String(formData.get('merchantCode') || '');
+    const amount = String(formData.get('amount') || '');
+    const merchantOrderId = String(formData.get('merchantOrderId') || '');
+    const resultCode = String(formData.get('resultCode') || '');
+    const signature = String(formData.get('signature') || '');
+
+    if (!verifyDuitkuCallbackSignature(merchantCode, amount, merchantOrderId, signature)) {
+      return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
+    }
+
+    const tx = await findTransactionByOrderId(merchantOrderId);
+    if (!tx || tx.status === 'PAID') {
+      return new NextResponse('OK', { status: 200 });
+    }
+
+    if (resultCode === '00') {
+      await updateTransactionStatus(tx.rowIndex, 'PAID');
+
+      const existingUser = await findUserByEmail(tx.email);
+      let licenseKey: string;
+      let totalCredits: number;
+
+      if (existingUser) {
+        licenseKey = existingUser.licenseKey;
+        totalCredits = existingUser.remainingCredits + tx.creditsAdded;
+        await updateUserCreditsAndLastUsed(existingUser.rowIndex, totalCredits);
+      } else {
+        licenseKey = generateLicenseKey();
+        totalCredits = tx.creditsAdded;
+        await createUser(licenseKey, tx.email, totalCredits);
+      }
+
+      await sendLicenseEmail({
+        to: tx.email,
+        licenseKey,
+        creditsAdded: tx.creditsAdded,
+        totalCredits,
+      });
+    } else {
+      await updateTransactionStatus(tx.rowIndex, 'FAILED');
+    }
+
+    return new NextResponse('OK', { status: 200 });
+  } catch (error) {
+    console.error('Error in /api/duitku-callback:', error);
+    return NextResponse.json({ error: 'Callback error' }, { status: 500 });
+  }
+}
