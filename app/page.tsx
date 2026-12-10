@@ -32,7 +32,7 @@ const FAQS = [
   },
   {
     q: 'Apakah aman untuk akun Shopee saya?',
-    a: 'Sangat aman. Ekstensi Revio.id berjalan langsung di browser Anda dengan mengambil maksimal 80 ulasan berkualitas secara wajar tanpa bot server atau login password Shopee.',
+    a: 'Sangat aman. Ekstensi Revio.my.id berjalan langsung di browser Anda dengan mengambil maksimal 80 ulasan berkualitas secara wajar tanpa bot server atau login password Shopee.',
   },
   {
     q: 'Bagaimana cara mendapatkan License Key setelah bayar?',
@@ -121,10 +121,8 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
           <a href="#" className="font-extrabold text-xl tracking-tight text-slate-900 flex items-center gap-2">
-            <span className="w-7 h-7 rounded-lg bg-orange-600 text-white flex items-center justify-center text-sm">
-              R
-            </span>
-            Revio.id
+            <img src="/logo.png" alt="Revio.my.id" className="w-8 h-8 rounded-lg object-cover" />
+            Revio.my.id
           </a>
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
             <a href="#cara-kerja" className="hover:text-slate-900 transition">Cara Kerja</a>
@@ -154,7 +152,7 @@ export default function LandingPage() {
               <span className="text-orange-600">Skrip Video &amp; Deskripsi Jualan</span> dalam 1 Klik
             </h1>
             <p className="mt-5 text-base md:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-              Berhenti menebak-nebak kemauan pembeli. Revio.id menyaring ratusan ulasan asli Shopee menjadi
+              Berhenti menebak-nebak kemauan pembeli. Revio.my.id menyaring ratusan ulasan asli Shopee menjadi
               bedah kelemahan kompetitor, deskripsi SEO anti-ragu, 5 skrip video pendek, dan FAQ CS siap pakai.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -231,7 +229,7 @@ export default function LandingPage() {
                 },
                 {
                   num: '02',
-                  title: 'Klik Ekstensi Revio.id',
+                  title: 'Klik Ekstensi Revio.my.id',
                   desc: 'Ekstensi otomatis mengambil & menyaring ulasan berkualitas di lokal tanpa risiko blokir.',
                 },
                 {
@@ -266,11 +264,10 @@ export default function LandingPage() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold transition ${
-                      activeTab === tab.id
-                        ? 'bg-orange-600 text-white shadow-sm'
-                        : 'text-slate-600 hover:bg-slate-200/60'
-                    }`}
+                    className={`flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold transition ${activeTab === tab.id
+                      ? 'bg-orange-600 text-white shadow-sm'
+                      : 'text-slate-600 hover:bg-slate-200/60'
+                      }`}
                   >
                     {tab.label}
                   </button>
@@ -377,9 +374,8 @@ export default function LandingPage() {
             </form>
             {trialMessage && (
               <p
-                className={`mt-3 text-sm font-medium ${
-                  trialMessage.type === 'success' ? 'text-white' : 'text-yellow-200'
-                }`}
+                className={`mt-3 text-sm font-medium ${trialMessage.type === 'success' ? 'text-white' : 'text-yellow-200'
+                  }`}
               >
                 {trialMessage.text}
               </p>
@@ -481,9 +477,8 @@ export default function LandingPage() {
                   >
                     {item.q}
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-500 transition-transform ${
-                        openFaq === idx ? 'rotate-180' : ''
-                      }`}
+                      className={`w-4 h-4 text-slate-500 transition-transform ${openFaq === idx ? 'rotate-180' : ''
+                        }`}
                     />
                   </button>
                   {openFaq === idx && (
@@ -500,7 +495,7 @@ export default function LandingPage() {
       <footer className="bg-slate-900 text-slate-300 py-12">
         <div className="max-w-5xl mx-auto px-4 grid md:grid-cols-3 gap-8 text-sm">
           <div>
-            <div className="font-extrabold text-lg text-white mb-2">Revio.id</div>
+            <div className="font-extrabold text-lg text-white mb-2">Revio.my.id</div>
             <p className="text-slate-400 leading-relaxed">
               Layanan perangkat lunak digital berbasis AI untuk membantu seller e-commerce dan affiliator Indonesia
               meriset ulasan produk secara otomatis.
@@ -509,7 +504,7 @@ export default function LandingPage() {
           <div>
             <div className="font-bold text-white mb-2">Kontak Resmi</div>
             <ul className="space-y-1.5 text-slate-400">
-              <li>Email: support@revio.id</li>
+              <li>Email: support@revio.my.id</li>
               <li>WhatsApp: +62 812-XXXX-XXXX</li>
               <li>Jam Operasional: Senin–Jumat, 09.00–17.00 WIB</li>
             </ul>
@@ -570,22 +565,20 @@ export default function LandingPage() {
                   <button
                     type="button"
                     onClick={() => setPaymentType('QRIS')}
-                    className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition ${
-                      paymentType === 'QRIS'
-                        ? 'border-orange-600 bg-orange-50 text-orange-700'
-                        : 'border-slate-300 text-slate-600 hover:bg-slate-50'
-                    }`}
+                    className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition ${paymentType === 'QRIS'
+                      ? 'border-orange-600 bg-orange-50 text-orange-700'
+                      : 'border-slate-300 text-slate-600 hover:bg-slate-50'
+                      }`}
                   >
                     QRIS (Semua E-Wallet)
                   </button>
                   <button
                     type="button"
                     onClick={() => setPaymentType('VA')}
-                    className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition ${
-                      paymentType === 'VA'
-                        ? 'border-orange-600 bg-orange-50 text-orange-700'
-                        : 'border-slate-300 text-slate-600 hover:bg-slate-50'
-                    }`}
+                    className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition ${paymentType === 'VA'
+                      ? 'border-orange-600 bg-orange-50 text-orange-700'
+                      : 'border-slate-300 text-slate-600 hover:bg-slate-50'
+                      }`}
                   >
                     Virtual Account (Bank)
                   </button>
@@ -640,7 +633,7 @@ export default function LandingPage() {
             <div className="text-sm text-slate-600 space-y-3 leading-relaxed">
               {policyModal === 'terms' && (
                 <p>
-                  Layanan Revio.id menyediakan alat bantu analisis ulasan produk berbasis AI. Pengguna dilarang
+                  Layanan Revio.my.id menyediakan alat bantu analisis ulasan produk berbasis AI. Pengguna dilarang
                   menyalahgunakan License Key atau melakukan aktivitas yang melanggar hukum yang berlaku di Indonesia.
                 </p>
               )}
