@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Revio.my.id — Web & API Backend
 
-## Getting Started
+Platform Micro-SaaS berbasis AI untuk membantu *seller* e-commerce dan affiliator Indonesia menganalisis ulasan pembeli Shopee menjadi **Pain Points**, **Judul & Deskripsi SEO**, **5 Skrip Video Pendek**, dan **FAQ CS** dalam hitungan detik.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Tech Stack
+
+- **Framework:** Next.js (App Router) + TypeScript
+- **Styling:** Tailwind CSS + Lucide Icons
+- **AI Engine:** DeepSeek API (Streaming via OpenAI-compatible SDK)
+- **Database (MVP):** Google Sheets (via Google Apps Script Web App)
+- **Payment Gateway:** Duitku (QRIS & Virtual Account + MD5 Signature Verification)
+- **Transactional Email:** Resend
+- **Hosting:** Vercel
+
+---
+
+## Struktur Proyek
+
+```text
+web/
+├── app/
+│   ├── api/
+│   │   ├── analyze/route.ts          # Streaming analisis ulasan via DeepSeek
+│   │   ├── verify-license/route.ts   # Validasi License Key & cek saldo kredit
+│   │   ├── trial/route.ts            # Klaim 3 kredit gratis (Lead Magnet)
+│   │   ├── checkout/route.ts         # Buat invoice Duitku (QRIS & VA)
+│   │   └── duitku-callback/route.ts  # Webhook verifikasi pembayaran Duitku
+│   ├── icon.png                      # Favicon aplikasi
+│   ├── layout.tsx                    # Root layout & Google Fonts
+│   └── page.tsx                      # Landing Page & Checkout Modal
+├── lib/
+│   ├── deepseek.ts                   # Helper streaming DeepSeek API
+│   ├── duitku.ts                     # Helper invoice & verifikasi MD5 Duitku
+│   ├── resend.ts                     # Helper pengiriman email License Key
+│   └── sheets.ts                     # Helper baca/tulis Google Sheets
+└── public/
+    └── logo.png                      # Logo resmi Revio.my.id
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Menjalankan Secara Lokal
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. **Konfigurasi Environment Variables:**
+   Buat file `.env.local` di root folder `web/` dan isi variabel berikut:
+   ```env
+   NEXT_PUBLIC_APP_URL="http://localhost:3000"
+   NEXT_PUBLIC_APP_NAME="Revio.my.id"
 
-To learn more about Next.js, take a look at the following resources:
+   DEEPSEEK_API_KEY="sk-..."
+   DEEPSEEK_BASE_URL="https://api.deepseek.com"
+   DEEPSEEK_MODEL="deepseek-chat"
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   GOOGLE_APPS_SCRIPT_URL="https://script.google.com/macros/s/.../exec"
+   GOOGLE_APPS_SCRIPT_SECRET="your-secret"
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   DUITKU_ENV="sandbox"
+   DUITKU_MERCHANT_CODE="DSXXXXX"
+   DUITKU_API_KEY="your-duitku-api-key"
 
-## Deploy on Vercel
+   RESEND_API_KEY="re_..."
+   RESEND_FROM_EMAIL="onboarding@resend.dev"
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3. **Jalankan development server:**
+   ```bash
+   npm run dev
+   ```
+   Buka [http://localhost:3000](http://localhost:3000) di browser.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Deployment
+
+Proyek ini di-deploy ke **Vercel**:
+1. Hubungkan repository GitHub ke Vercel.
+2. Masukkan seluruh variabel `.env.local` ke **Settings → Environment Variables**.
+3. Pastikan `DUITKU_ENV="production"` dan `RESEND_FROM_EMAIL` menggunakan domain terverifikasi saat *live*.
