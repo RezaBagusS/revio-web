@@ -513,12 +513,12 @@ export default function LandingPage() {
               <li>
                 WhatsApp:{' '}
                 <a
-                  href="https://wa.me/6281200000000"
+                  href="https://wa.me/6281331739568"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-white underline transition"
                 >
-                  +62 812-XXXX-XXXX
+                  +62 813-3173-9568
                 </a>
               </li>
               <li>Jam Operasional: Senin–Jumat, 09.00–17.00 WIB</li>
