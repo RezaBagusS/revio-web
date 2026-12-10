@@ -506,8 +506,8 @@ export default function LandingPage() {
             <ul className="space-y-1.5 text-slate-400">
               <li>
                 Email:{' '}
-                <a href="mailto:support@revio.my.id" className="hover:text-white underline transition">
-                  support@revio.my.id
+                <a href="mailto:rezabagussaputrait@gmail.com" className="hover:text-white underline transition">
+                  rezabagussaputrait@gmail.com
                 </a>
               </li>
               <li>
