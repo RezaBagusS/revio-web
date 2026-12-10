@@ -504,8 +504,23 @@ export default function LandingPage() {
           <div>
             <div className="font-bold text-white mb-2">Kontak Resmi</div>
             <ul className="space-y-1.5 text-slate-400">
-              <li>Email: support@revio.my.id</li>
-              <li>WhatsApp: +62 812-XXXX-XXXX</li>
+              <li>
+                Email:{' '}
+                <a href="mailto:support@revio.my.id" className="hover:text-white underline transition">
+                  support@revio.my.id
+                </a>
+              </li>
+              <li>
+                WhatsApp:{' '}
+                <a
+                  href="https://wa.me/6281200000000"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white underline transition"
+                >
+                  +62 812-XXXX-XXXX
+                </a>
+              </li>
               <li>Jam Operasional: Senin–Jumat, 09.00–17.00 WIB</li>
             </ul>
           </div>
