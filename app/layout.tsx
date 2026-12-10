@@ -8,7 +8,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Revio.id — Riset Ulasan Kompetitor & Generator Skrip Jualan AI',
+  title: 'Revio.my.id — Riset Ulasan Kompetitor & Generator Skrip Jualan AI',
   description:
     'Ubah ratusan ulasan pembeli Shopee menjadi Pain Points, Deskripsi SEO Anti-Ragu, 5 Skrip Video TikTok/Reels, dan FAQ CS dalam hitungan detik.',
 };
