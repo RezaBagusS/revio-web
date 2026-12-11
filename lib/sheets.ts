@@ -111,3 +111,7 @@ export interface PromoRecord {
 export async function findPromoByCode(code: string): Promise<PromoRecord | null> {
   return callAppsScript<PromoRecord | null>('findPromoByCode', { code });
 }
+
+export async function hasUsedPromo(email: string, code: string): Promise<boolean> {
+  return callAppsScript<boolean>('hasUsedPromo', { email, code });
+}

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createTransaction } from '@/lib/sheets';
+import { createTransaction, hasUsedPromo } from '@/lib/sheets';
 import { createDuitkuInvoice } from '@/lib/duitku';
 import { applyPromoCode, PACKAGES } from '@/lib/promo';
 
@@ -29,6 +29,15 @@ export async function POST(req: NextRequest) {
 
     const orderId = `INV-${Date.now()}`;
     const promoResult = await applyPromoCode(pkg.amount, promoCode);
+    if (promoResult.valid && promoResult.code) {
+      const alreadyUsed = await hasUsedPromo(email, promoResult.code);
+      if (alreadyUsed) {
+        return NextResponse.json(
+          { error: 'PROMO_ALREADY_USED', message: 'Anda sudah pernah menggunakan kode promo ini.' },
+          { status: 409 }
+        );
+      }
+    }
     const finalAmount = promoResult.valid ? promoResult.finalAmount : pkg.amount;
 
     await createTransaction({
