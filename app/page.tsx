@@ -123,6 +123,9 @@ export default function LandingPage() {
           <a href="#" className="font-extrabold text-xl tracking-tight text-slate-900 flex items-center gap-2">
             <img src="/logo.png" alt="Revio.my.id" className="w-8 h-8 rounded-lg object-cover" />
             Revio.my.id
+            <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+              Web v1.0.0
+            </span>
           </a>
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
             <a href="#cara-kerja" className="hover:text-slate-900 transition">Cara Kerja</a>
