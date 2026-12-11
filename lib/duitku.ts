@@ -31,7 +31,8 @@ export async function createDuitkuInvoice(params: {
 }): Promise<{ paymentUrl: string; reference: string }> {
   const merchantCode = process.env.DUITKU_MERCHANT_CODE;
   const apiKey = process.env.DUITKU_API_KEY;
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+  const rawAppUrl = (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').trim().replace(/\/+$/, '');
+  const appUrl = /^https?:\/\//i.test(rawAppUrl) ? rawAppUrl : `https://${rawAppUrl}`;
 
   if (!merchantCode || !apiKey) {
     throw new Error('Missing DUITKU_MERCHANT_CODE or DUITKU_API_KEY.');
