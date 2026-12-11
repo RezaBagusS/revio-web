@@ -1,15 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createTransaction, hasUsedPromo } from '@/lib/sheets';
+import {
+  createTransaction,
+  findLatestPendingByEmail,
+  hasUsedPromo,
+  updateTransactionStatus,
+} from '@/lib/sheets';
 import { createDuitkuInvoice } from '@/lib/duitku';
 import { applyPromoCode, PACKAGES } from '@/lib/promo';
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { email, packageId, promoCode } = body as {
+    const { email, packageId, promoCode, forceNew } = body as {
       email?: string;
       packageId?: string;
       promoCode?: string;
+      forceNew?: boolean;
     };
 
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -27,6 +33,30 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const latestPending = await findLatestPendingByEmail(email);
+    if (latestPending) {
+      const createdTime = new Date(latestPending.createdAt).getTime();
+      const isExpired = !isNaN(createdTime) && Date.now() - createdTime >= 60 * 60 * 1000;
+
+      if (isExpired || forceNew) {
+        await updateTransactionStatus(latestPending.rowIndex, 'CLOSED');
+      } else if (latestPending.paymentUrl) {
+        return NextResponse.json(
+          {
+            error: 'PENDING_EXISTS',
+            message: 'Anda masih memiliki transaksi yang belum dibayar.',
+            pendingOrder: {
+              orderId: latestPending.orderId,
+              packageName: latestPending.packageName,
+              amount: latestPending.amount,
+              paymentUrl: latestPending.paymentUrl,
+            },
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     const orderId = `INV-${Date.now()}`;
     const promoResult = await applyPromoCode(pkg.amount, promoCode);
     if (promoResult.valid && promoResult.code) {
@@ -40,6 +70,14 @@ export async function POST(req: NextRequest) {
     }
     const finalAmount = promoResult.valid ? promoResult.finalAmount : pkg.amount;
 
+    const invoice = await createDuitkuInvoice({
+      orderId,
+      amount: finalAmount,
+      productDetails: pkg.name,
+      email,
+      paymentMethod: 'SP',
+    });
+
     await createTransaction({
       orderId,
       email,
@@ -47,14 +85,7 @@ export async function POST(req: NextRequest) {
       creditsAdded: pkg.credits,
       amount: finalAmount,
       status: 'PENDING',
-    });
-
-    const invoice = await createDuitkuInvoice({
-      orderId,
-      amount: finalAmount,
-      productDetails: pkg.name,
-      email,
-      paymentMethod: 'SP',
+      paymentUrl: invoice.paymentUrl,
     });
 
     return NextResponse.json(

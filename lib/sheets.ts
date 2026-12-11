@@ -16,6 +16,7 @@ export interface TransactionRecord {
   amount: number;
   status: string;
   createdAt: string;
+  paymentUrl?: string;
 }
 
 export function generateLicenseKey(): string {
@@ -88,8 +89,13 @@ export async function createTransaction(tx: {
   creditsAdded: number;
   amount: number;
   status: string;
+  paymentUrl?: string;
 }): Promise<void> {
   await callAppsScript<void>('createTransaction', tx);
+}
+
+export async function findLatestPendingByEmail(email: string): Promise<TransactionRecord | null> {
+  return callAppsScript<TransactionRecord | null>('findLatestPendingByEmail', { email });
 }
 
 export async function findTransactionByOrderId(orderId: string): Promise<TransactionRecord | null> {

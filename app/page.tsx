@@ -75,6 +75,12 @@ export default function LandingPage() {
   const [promoError, setPromoError] = useState('');
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
+  const [pendingOrder, setPendingOrder] = useState<{
+    orderId: string;
+    packageName: string;
+    amount: number;
+    paymentUrl: string;
+  } | null>(null);
 
   // Check Credits Modal State
   const [checkModalOpen, setCheckModalOpen] = useState(false);
@@ -140,8 +146,7 @@ export default function LandingPage() {
     }
   }
 
-  async function handleCheckout(e: React.FormEvent) {
-    e.preventDefault();
+  async function submitCheckout(forceNew = false) {
     if (!checkoutPkg) return;
     setCheckoutLoading(true);
     setCheckoutError('');
@@ -154,9 +159,14 @@ export default function LandingPage() {
           email: checkoutEmail,
           packageId: checkoutPkg.id,
           promoCode: appliedPromo?.code,
+          forceNew,
         }),
       });
       const data = await res.json();
+      if (res.status === 409 && data.pendingOrder) {
+        setPendingOrder(data.pendingOrder);
+        return;
+      }
       if (!res.ok) {
         setCheckoutError(data.message || 'Gagal memproses checkout.');
         return;
@@ -167,6 +177,11 @@ export default function LandingPage() {
     } finally {
       setCheckoutLoading(false);
     }
+  }
+
+  async function handleCheckout(e: React.FormEvent) {
+    e.preventDefault();
+    await submitCheckout(false);
   }
 
   async function handleTrial(e: React.FormEvent) {
@@ -697,6 +712,7 @@ export default function LandingPage() {
                 setAppliedPromo(null);
                 setPromoInput('');
                 setPromoError('');
+                setPendingOrder(null);
               }}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-700"
             >
@@ -759,18 +775,43 @@ export default function LandingPage() {
                 Metode Pembayaran: <strong className="text-slate-900">QRIS</strong> (Semua E-Wallet &amp; M-Banking)
               </div>
               {checkoutError && <p className="text-xs text-red-600 font-medium">{checkoutError}</p>}
-              <button
-                type="submit"
-                disabled={checkoutLoading}
-                className="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-60"
-              >
-                {checkoutLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <ShieldCheck className="w-4 h-4" />
-                )}
-                Lanjut ke Pembayaran (Duitku)
-              </button>
+              {pendingOrder ? (
+                <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2.5">
+                  <p className="text-xs text-amber-900 font-medium">
+                    Anda masih memiliki transaksi tertunda untuk <strong>{pendingOrder.packageName}</strong> (
+                    <strong>Rp{pendingOrder.amount.toLocaleString('id-ID')}</strong>).
+                  </p>
+                  <div className="flex flex-col gap-2">
+                    <a
+                      href={pendingOrder.paymentUrl}
+                      className="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-xs text-center transition"
+                    >
+                      Lanjutkan Pembayaran (Rp{pendingOrder.amount.toLocaleString('id-ID')})
+                    </a>
+                    <button
+                      type="button"
+                      disabled={checkoutLoading}
+                      onClick={() => submitCheckout(true)}
+                      className="w-full py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition disabled:opacity-60"
+                    >
+                      {checkoutLoading ? 'Memproses...' : 'Buat Order Baru (Tutup Order Lama)'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={checkoutLoading}
+                  className="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  {checkoutLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <ShieldCheck className="w-4 h-4" />
+                  )}
+                  Lanjut ke Pembayaran (Duitku)
+                </button>
+              )}
             </form>
           </div>
         </div>
