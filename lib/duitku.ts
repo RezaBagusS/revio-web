@@ -45,7 +45,7 @@ export async function createDuitkuInvoice(params: {
   const payload = {
     merchantCode,
     paymentAmount: params.amount,
-    paymentMethod: params.paymentMethod || 'NQ',
+    paymentMethod: params.paymentMethod || 'SP',
     merchantOrderId: params.orderId,
     productDetails: params.productDetails,
     email: params.email,

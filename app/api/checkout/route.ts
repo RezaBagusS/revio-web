@@ -42,8 +42,8 @@ export async function POST(req: NextRequest) {
       status: 'PENDING',
     });
 
-    const ALLOWED_METHODS = ['NQ', 'BC', 'M2', 'I1', 'BR', 'BT'];
-    const allowedMethod = paymentMethod && ALLOWED_METHODS.includes(paymentMethod) ? paymentMethod : 'NQ';
+    const ALLOWED_METHODS = ['SP', 'DA', 'OV', 'SA'];
+    const allowedMethod = paymentMethod && ALLOWED_METHODS.includes(paymentMethod) ? paymentMethod : 'SP';
     const invoice = await createDuitkuInvoice({
       orderId,
       amount: pkg.amount,
