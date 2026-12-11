@@ -8,6 +8,20 @@ import {
 import { createDuitkuInvoice } from '@/lib/duitku';
 import { applyPromoCode, PACKAGES } from '@/lib/promo';
 
+const checkoutRateMap = new Map<string, { count: number; resetAt: number }>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = checkoutRateMap.get(ip);
+  if (!entry || now > entry.resetAt) {
+    checkoutRateMap.set(ip, { count: 1, resetAt: now + 10 * 60 * 1000 });
+    return false;
+  }
+  if (entry.count >= 10) return true;
+  entry.count += 1;
+  return false;
+}
+
 function normalizeEmail(raw: string): string {
   const [local, domain] = raw.trim().toLowerCase().split('@');
   if (!local || !domain) return raw.trim().toLowerCase();
@@ -20,6 +34,13 @@ function normalizeEmail(raw: string): string {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    if (isRateLimited(ip)) {
+      return NextResponse.json(
+        { error: 'RATE_LIMITED', message: 'Terlalu banyak percobaan. Silakan coba lagi nanti.' },
+        { status: 429 }
+      );
+    }
     const body = await req.json();
     const { email, packageId, promoCode, forceNew } = body as {
       email?: string;
