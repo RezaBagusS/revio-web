@@ -60,7 +60,7 @@ export default function LandingPage() {
   }, []);
 
   const [checkoutPkg, setCheckoutPkg] = useState<{
-    id: 'starter' | 'juragan';
+    id: 'starter' | 'medium' | 'extra';
     name: string;
     price: string;
   } | null>(null);
@@ -408,7 +408,7 @@ export default function LandingPage() {
 
         {/* Pricing Section */}
         <section id="harga" className="py-16 bg-white">
-          <div className="max-w-3xl mx-auto px-4">
+          <div className="max-w-5xl mx-auto px-4">
             <h2 className="text-2xl md:text-3xl font-bold text-center text-slate-900 mb-3">
               Harga Simpel, Bayar Sekali Pakai Selamanya
             </h2>
@@ -416,19 +416,19 @@ export default function LandingPage() {
               Tanpa langganan bulanan. 1 Kredit = 1 Analisis Produk Lengkap.
             </p>
 
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid md:grid-cols-3 gap-6">
               {/* Starter */}
               <div className="p-6 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between">
                 <div>
                   <h3 className="font-bold text-lg text-slate-900">Paket Starter</h3>
                   <div className="mt-3 flex items-baseline gap-1">
-                    <span className="text-3xl font-extrabold text-slate-900">Rp49.000</span>
-                    <span className="text-sm text-slate-500">/ 10 Kredit</span>
+                    <span className="text-3xl font-extrabold text-slate-900">Rp15.000</span>
+                    <span className="text-sm text-slate-500">/ 5 Kredit</span>
                   </div>
-                  <p className="mt-2 text-xs text-slate-500">Rp4.900 per analisis produk</p>
+                  <p className="mt-2 text-xs text-slate-500">Rp3.000 per analisis produk</p>
                   <ul className="mt-6 space-y-2.5 text-sm text-slate-700">
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-green-600" /> 10 Kredit Analisis Produk
+                      <CheckCircle2 className="w-4 h-4 text-green-600" /> 5 Kredit Analisis Produk
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-green-600" /> Kredit Berlaku Selamanya
@@ -440,7 +440,7 @@ export default function LandingPage() {
                 </div>
                 <button
                   onClick={() =>
-                    setCheckoutPkg({ id: 'starter', name: 'Paket Starter (10 Kredit)', price: 'Rp49.000' })
+                    setCheckoutPkg({ id: 'starter', name: 'Paket Starter (5 Kredit)', price: 'Rp15.000' })
                   }
                   className="mt-8 w-full py-3 rounded-xl border border-slate-300 hover:bg-slate-50 font-semibold text-slate-900 transition"
                 >
@@ -448,18 +448,54 @@ export default function LandingPage() {
                 </button>
               </div>
 
-              {/* Juragan */}
+              {/* Medium */}
               <div className="p-6 rounded-2xl border-2 border-orange-600 bg-white shadow-sm relative flex flex-col justify-between">
                 <span className="absolute -top-3 right-6 bg-orange-600 text-white text-xs font-bold px-3 py-1 rounded-full">
-                  Paling Laris • Hemat 33%
+                  Paling Laris • Hemat 17%
                 </span>
                 <div>
-                  <h3 className="font-bold text-lg text-slate-900">Paket Juragan</h3>
+                  <h3 className="font-bold text-lg text-slate-900">Paket Medium</h3>
                   <div className="mt-3 flex items-baseline gap-1">
-                    <span className="text-3xl font-extrabold text-slate-900">Rp99.000</span>
+                    <span className="text-3xl font-extrabold text-slate-900">Rp30.000</span>
+                    <span className="text-sm text-slate-500">/ 12 Kredit</span>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500">Rp2.500 per analisis produk</p>
+                  <ul className="mt-6 space-y-2.5 text-sm text-slate-700">
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-green-600" /> 12 Kredit Analisis Produk
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-green-600" /> Kredit Berlaku Selamanya
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-green-600" /> 4 Aset Marketing Lengkap
+                    </li>
+                  </ul>
+                </div>
+                <button
+                  onClick={() =>
+                    setCheckoutPkg({ id: 'medium', name: 'Paket Medium (12 Kredit)', price: 'Rp30.000' })
+                  }
+                  className="mt-8 w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 font-semibold text-white transition"
+                >
+                  Beli Paket Sekarang
+                </button>
+              </div>
+
+              {/* Extra */}
+              <div className="p-6 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-bold text-lg text-slate-900">Paket Extra</h3>
+                    <span className="text-xs font-semibold text-orange-700 bg-orange-50 px-2.5 py-0.5 rounded-full">
+                      Hemat 22%
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-baseline gap-1">
+                    <span className="text-3xl font-extrabold text-slate-900">Rp70.000</span>
                     <span className="text-sm text-slate-500">/ 30 Kredit</span>
                   </div>
-                  <p className="mt-2 text-xs text-slate-500">Rp3.300 per analisis produk</p>
+                  <p className="mt-2 text-xs text-slate-500">Rp2.333 per analisis produk</p>
                   <ul className="mt-6 space-y-2.5 text-sm text-slate-700">
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-green-600" /> 30 Kredit Analisis Produk
@@ -474,9 +510,9 @@ export default function LandingPage() {
                 </div>
                 <button
                   onClick={() =>
-                    setCheckoutPkg({ id: 'juragan', name: 'Paket Juragan (30 Kredit)', price: 'Rp99.000' })
+                    setCheckoutPkg({ id: 'extra', name: 'Paket Extra (30 Kredit)', price: 'Rp70.000' })
                   }
-                  className="mt-8 w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 font-semibold text-white transition"
+                  className="mt-8 w-full py-3 rounded-xl border border-slate-300 hover:bg-slate-50 font-semibold text-slate-900 transition"
                 >
                   Beli Paket Sekarang
                 </button>
