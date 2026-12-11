@@ -28,6 +28,10 @@ export async function POST(req: NextRequest) {
       return new NextResponse('OK', { status: 200 });
     }
 
+    if (Number(amount) !== tx.amount) {
+      return NextResponse.json({ error: 'Amount mismatch' }, { status: 400 });
+    }
+
     if (resultCode === '00') {
       await updateTransactionStatus(tx.rowIndex, 'PAID');
 

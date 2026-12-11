@@ -3,7 +3,7 @@ import { findUserByLicenseKey, updateUserCreditsAndLastUsed } from '@/lib/sheets
 import { createDeepSeekStream, ReviewInput } from '@/lib/deepseek';
 
 const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': process.env.CHROME_EXTENSION_ORIGIN || '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
   'Access-Control-Expose-Headers': 'X-Remaining-Credits',
