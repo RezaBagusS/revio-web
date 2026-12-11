@@ -48,6 +48,16 @@ export default function LandingPage() {
   const [activeTab, setActiveTab] = useState<PreviewTab>('pain_points');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [policyModal, setPolicyModal] = useState<PolicyType>(null);
+  const [paymentSuccess, setPaymentSuccess] = useState(false);
+
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('payment') === 'success') {
+        setPaymentSuccess(true);
+      }
+    }
+  }, []);
 
   const [checkoutPkg, setCheckoutPkg] = useState<{
     id: 'starter' | 'juragan';
@@ -143,6 +153,19 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1">
+        {paymentSuccess && (
+          <div className="bg-green-50 border-b border-green-200 px-4 py-3">
+            <div className="max-w-5xl mx-auto flex items-center justify-between gap-4 text-sm text-green-800">
+              <div className="flex items-center gap-2 font-medium">
+                <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
+                Pembayaran berhasil! Silakan cek inbox email Anda untuk melihat License Key &amp; saldo kredit terbaru.
+              </div>
+              <button onClick={() => setPaymentSuccess(false)} className="text-green-700 hover:text-green-900">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
         {/* Hero Section */}
         <section className="py-16 md:py-24 bg-white">
           <div className="max-w-5xl mx-auto px-4 text-center">
