@@ -9,6 +9,8 @@ const CORS_HEADERS = {
   'Access-Control-Expose-Headers': 'X-Remaining-Credits',
 };
 
+const inFlightKeys = new Set<string>();
+
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
 }
@@ -32,31 +34,48 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const user = await findUserByLicenseKey(licenseKey);
-    if (!user || user.remainingCredits <= 0) {
+    const normalizedKey = licenseKey.trim().toUpperCase();
+    if (inFlightKeys.has(normalizedKey)) {
       return NextResponse.json(
-        {
-          error: 'INSUFFICIENT_CREDITS',
-          message: 'License Key tidak valid atau kredit Anda sudah habis.',
-        },
-        { status: 403, headers: CORS_HEADERS }
+        { error: 'CONCURRENT_REQUEST', message: 'Analisis sebelumnya masih diproses. Harap tunggu.' },
+        { status: 429, headers: CORS_HEADERS }
       );
     }
 
-    const trimmedReviews = reviews.slice(0, 80);
-    const stream = await createDeepSeekStream(productName, trimmedReviews);
+    inFlightKeys.add(normalizedKey);
+    try {
+      const user = await findUserByLicenseKey(normalizedKey);
+      if (!user || user.remainingCredits <= 0) {
+        return NextResponse.json(
+          {
+            error: 'INSUFFICIENT_CREDITS',
+            message: 'License Key tidak valid atau kredit Anda sudah habis.',
+          },
+          { status: 403, headers: CORS_HEADERS }
+        );
+      }
 
-    const remainingCredits = user.remainingCredits - 1;
-    await updateUserCreditsAndLastUsed(user.rowIndex, remainingCredits, new Date().toISOString());
+      const safeProductName = String(productName).trim().slice(0, 200);
+      const trimmedReviews = reviews.slice(0, 80).map((r) => ({
+        rating: Number(r.rating) || 5,
+        comment: String(r.comment || '').trim().slice(0, 500),
+      }));
+      const stream = await createDeepSeekStream(safeProductName, trimmedReviews);
 
-    return new NextResponse(stream, {
-      status: 200,
-      headers: {
-        ...CORS_HEADERS,
-        'Content-Type': 'text/plain; charset=utf-8',
-        'X-Remaining-Credits': String(remainingCredits),
-      },
-    });
+      const remainingCredits = user.remainingCredits - 1;
+      await updateUserCreditsAndLastUsed(user.rowIndex, remainingCredits, new Date().toISOString());
+
+      return new NextResponse(stream, {
+        status: 200,
+        headers: {
+          ...CORS_HEADERS,
+          'Content-Type': 'text/plain; charset=utf-8',
+          'X-Remaining-Credits': String(remainingCredits),
+        },
+      });
+    } finally {
+      inFlightKeys.delete(normalizedKey);
+    }
   } catch (error) {
     console.error('Error in /api/analyze:', error);
     return NextResponse.json(

@@ -7,12 +7,33 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 
+const verifyRateMap = new Map<string, { count: number; resetAt: number }>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = verifyRateMap.get(ip);
+  if (!entry || now > entry.resetAt) {
+    verifyRateMap.set(ip, { count: 1, resetAt: now + 10 * 60 * 1000 });
+    return false;
+  }
+  if (entry.count >= 10) return true;
+  entry.count += 1;
+  return false;
+}
+
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
 }
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    if (isRateLimited(ip)) {
+      return NextResponse.json(
+        { valid: false, error: 'RATE_LIMITED', message: 'Terlalu banyak percobaan. Coba lagi nanti.' },
+        { status: 429, headers: CORS_HEADERS }
+      );
+    }
     const body = await req.json();
     const { licenseKey } = body as { licenseKey?: string };
 

@@ -1,3 +1,5 @@
+import crypto from 'crypto';
+
 export interface UserRecord {
   rowIndex: number;
   licenseKey: string;
@@ -21,9 +23,10 @@ export interface TransactionRecord {
 
 export function generateLicenseKey(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = crypto.randomBytes(8);
   let suffix = '';
-  for (let i = 0; i < 5; i++) {
-    suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+  for (let i = 0; i < 8; i++) {
+    suffix += chars.charAt(bytes[i] % chars.length);
   }
   return `PRO-${suffix}`;
 }
