@@ -76,9 +76,41 @@ export default function LandingPage() {
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
 
+  // Check Credits Modal State
+  const [checkModalOpen, setCheckModalOpen] = useState(false);
+  const [checkEmail, setCheckEmail] = useState('');
+  const [checkLoading, setCheckLoading] = useState(false);
+  const [checkResult, setCheckResult] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
   const [trialEmail, setTrialEmail] = useState('');
   const [trialLoading, setTrialLoading] = useState(false);
   const [trialMessage, setTrialMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  async function handleCheckCredits(e: React.FormEvent) {
+    e.preventDefault();
+    setCheckLoading(true);
+    setCheckResult(null);
+    try {
+      const res = await fetch('/api/check-credits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: checkEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.found) {
+        setCheckResult({ type: 'error', text: data.message || 'Email belum terdaftar.' });
+        return;
+      }
+      setCheckResult({
+        type: 'success',
+        text: `Sisa kredit Anda saat ini: ${data.remainingCredits} Kredit.`,
+      });
+    } catch {
+      setCheckResult({ type: 'error', text: 'Terjadi kesalahan jaringan.' });
+    } finally {
+      setCheckLoading(false);
+    }
+  }
 
   async function handleApplyPromo() {
     if (!checkoutPkg || !promoInput.trim()) return;
@@ -179,6 +211,15 @@ export default function LandingPage() {
             <a href="#fitur" className="hover:text-slate-900 transition">Fitur</a>
             <a href="#harga" className="hover:text-slate-900 transition">Harga</a>
             <a href="#faq" className="hover:text-slate-900 transition">FAQ</a>
+            <button
+              onClick={() => {
+                setCheckModalOpen(true);
+                setCheckResult(null);
+              }}
+              className="hover:text-orange-600 transition font-semibold"
+            >
+              Cek Kredit
+            </button>
           </nav>
           <a
             href="#harga"
@@ -729,6 +770,51 @@ export default function LandingPage() {
                   <ShieldCheck className="w-4 h-4" />
                 )}
                 Lanjut ke Pembayaran (Duitku)
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Check Credits Modal */}
+      {checkModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl relative">
+            <button
+              onClick={() => setCheckModalOpen(false)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-700"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h3 className="text-lg font-bold text-slate-900 mb-1">Cek Sisa Kredit</h3>
+            <p className="text-sm text-slate-600 mb-4">
+              Masukkan email yang Anda gunakan saat mendaftar atau membeli paket.
+            </p>
+            <form onSubmit={handleCheckCredits} className="space-y-4">
+              <input
+                type="email"
+                required
+                placeholder="emailanda@gmail.com"
+                value={checkEmail}
+                onChange={(e) => setCheckEmail(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+              />
+              {checkResult && (
+                <p
+                  className={`text-sm font-medium ${
+                    checkResult.type === 'success' ? 'text-green-600' : 'text-red-600'
+                  }`}
+                >
+                  {checkResult.text}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={checkLoading}
+                className="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+              >
+                {checkLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                Cek Sekarang
               </button>
             </form>
           </div>
