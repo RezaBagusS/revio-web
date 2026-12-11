@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     }
 
     const tx = await findTransactionByOrderId(merchantOrderId);
-    if (!tx || tx.status === 'PAID' || tx.status === 'CLOSED') {
+    if (!tx || tx.status === 'PAID') {
       return new NextResponse('OK', { status: 200 });
     }
 

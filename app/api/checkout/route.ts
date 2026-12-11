@@ -8,6 +8,16 @@ import {
 import { createDuitkuInvoice } from '@/lib/duitku';
 import { applyPromoCode, PACKAGES } from '@/lib/promo';
 
+function normalizeEmail(raw: string): string {
+  const [local, domain] = raw.trim().toLowerCase().split('@');
+  if (!local || !domain) return raw.trim().toLowerCase();
+  if (domain === 'gmail.com' || domain === 'googlemail.com') {
+    const cleanLocal = local.split('+')[0].replace(/\./g, '');
+    return `${cleanLocal}@gmail.com`;
+  }
+  return `${local.split('+')[0]}@${domain}`;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -33,7 +43,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const latestPending = await findLatestPendingByEmail(email);
+    const canonicalEmail = normalizeEmail(email);
+    const promoResult = await applyPromoCode(pkg.amount, promoCode);
+    if (promoResult.valid && promoResult.code) {
+      const alreadyUsed = await hasUsedPromo(canonicalEmail, promoResult.code);
+      if (alreadyUsed) {
+        return NextResponse.json(
+          { error: 'PROMO_ALREADY_USED', message: 'Anda sudah pernah menggunakan kode promo ini.' },
+          { status: 409 }
+        );
+      }
+    }
+
+    const latestPending = await findLatestPendingByEmail(canonicalEmail);
     if (latestPending) {
       const createdTime = new Date(latestPending.createdAt).getTime();
       const isExpired = !isNaN(createdTime) && Date.now() - createdTime >= 60 * 60 * 1000;
@@ -58,29 +80,19 @@ export async function POST(req: NextRequest) {
     }
 
     const orderId = `INV-${Date.now()}`;
-    const promoResult = await applyPromoCode(pkg.amount, promoCode);
-    if (promoResult.valid && promoResult.code) {
-      const alreadyUsed = await hasUsedPromo(email, promoResult.code);
-      if (alreadyUsed) {
-        return NextResponse.json(
-          { error: 'PROMO_ALREADY_USED', message: 'Anda sudah pernah menggunakan kode promo ini.' },
-          { status: 409 }
-        );
-      }
-    }
     const finalAmount = promoResult.valid ? promoResult.finalAmount : pkg.amount;
 
     const invoice = await createDuitkuInvoice({
       orderId,
       amount: finalAmount,
       productDetails: pkg.name,
-      email,
+      email: canonicalEmail,
       paymentMethod: 'SP',
     });
 
     await createTransaction({
       orderId,
-      email,
+      email: canonicalEmail,
       packageName: promoResult.valid ? `${pkg.name} [${promoResult.code}]` : pkg.name,
       creditsAdded: pkg.credits,
       amount: finalAmount,
