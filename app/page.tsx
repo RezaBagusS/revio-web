@@ -65,8 +65,6 @@ export default function LandingPage() {
     price: string;
   } | null>(null);
   const [checkoutEmail, setCheckoutEmail] = useState('');
-  const [paymentType, setPaymentType] = useState<'QRIS' | 'EWALLET'>('QRIS');
-  const [ewalletApp, setEwalletApp] = useState<'DA' | 'OV' | 'SA'>('DA');
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
 
@@ -81,11 +79,10 @@ export default function LandingPage() {
     setCheckoutError('');
 
     try {
-      const selectedMethod = paymentType === 'QRIS' ? 'SP' : ewalletApp;
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: checkoutEmail, packageId: checkoutPkg.id, paymentMethod: selectedMethod }),
+        body: JSON.stringify({ email: checkoutEmail, packageId: checkoutPkg.id, paymentMethod: 'SP' }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -600,41 +597,8 @@ export default function LandingPage() {
                 />
                 <p className="mt-1 text-xs text-slate-500">License Key akan dikirim ke email ini.</p>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Metode Pembayaran</label>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setPaymentType('QRIS')}
-                    className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition ${paymentType === 'QRIS'
-                      ? 'border-orange-600 bg-orange-50 text-orange-700'
-                      : 'border-slate-300 text-slate-600 hover:bg-slate-50'
-                      }`}
-                  >
-                    QRIS (ShopeePay)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPaymentType('EWALLET')}
-                    className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition ${paymentType === 'EWALLET'
-                      ? 'border-orange-600 bg-orange-50 text-orange-700'
-                      : 'border-slate-300 text-slate-600 hover:bg-slate-50'
-                      }`}
-                  >
-                    E-Wallet
-                  </button>
-                </div>
-                {paymentType === 'EWALLET' && (
-                  <select
-                    value={ewalletApp}
-                    onChange={(e) => setEwalletApp(e.target.value as 'DA' | 'OV' | 'SA')}
-                    className="mt-2.5 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"
-                  >
-                    <option value="DA">DANA</option>
-                    <option value="OV">OVO</option>
-                    <option value="SA">ShopeePay</option>
-                  </select>
-                )}
+              <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                Metode Pembayaran: <strong className="text-slate-900">QRIS</strong> (Semua E-Wallet &amp; M-Banking)
               </div>
               {checkoutError && <p className="text-xs text-red-600 font-medium">{checkoutError}</p>}
               <button
