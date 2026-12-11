@@ -65,12 +65,48 @@ export default function LandingPage() {
     price: string;
   } | null>(null);
   const [checkoutEmail, setCheckoutEmail] = useState('');
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState<{
+    code: string;
+    discountLabel: string;
+    finalAmount: number;
+  } | null>(null);
+  const [promoLoading, setPromoLoading] = useState(false);
+  const [promoError, setPromoError] = useState('');
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
 
   const [trialEmail, setTrialEmail] = useState('');
   const [trialLoading, setTrialLoading] = useState(false);
   const [trialMessage, setTrialMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  async function handleApplyPromo() {
+    if (!checkoutPkg || !promoInput.trim()) return;
+    setPromoLoading(true);
+    setPromoError('');
+    try {
+      const res = await fetch('/api/promo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ packageId: checkoutPkg.id, promoCode: promoInput.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.valid) {
+        setAppliedPromo(null);
+        setPromoError(data.message || 'Kode promo tidak valid.');
+        return;
+      }
+      setAppliedPromo({
+        code: data.code,
+        discountLabel: data.discountLabel,
+        finalAmount: data.finalAmount,
+      });
+    } catch {
+      setPromoError('Gagal memeriksa kode promo.');
+    } finally {
+      setPromoLoading(false);
+    }
+  }
 
   async function handleCheckout(e: React.FormEvent) {
     e.preventDefault();
@@ -82,7 +118,11 @@ export default function LandingPage() {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: checkoutEmail, packageId: checkoutPkg.id, paymentMethod: 'SP' }),
+        body: JSON.stringify({
+          email: checkoutEmail,
+          packageId: checkoutPkg.id,
+          promoCode: appliedPromo?.code,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -611,14 +651,29 @@ export default function LandingPage() {
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl relative">
             <button
-              onClick={() => setCheckoutPkg(null)}
+              onClick={() => {
+                setCheckoutPkg(null);
+                setAppliedPromo(null);
+                setPromoInput('');
+                setPromoError('');
+              }}
               className="absolute top-4 right-4 text-slate-400 hover:text-slate-700"
             >
               <X className="w-5 h-5" />
             </button>
             <h3 className="text-lg font-bold text-slate-900 mb-1">Konfirmasi Pembelian</h3>
             <p className="text-sm text-slate-600 mb-4">
-              {checkoutPkg.name} — <strong>{checkoutPkg.price}</strong>
+              {checkoutPkg.name} —{' '}
+              {appliedPromo ? (
+                <>
+                  <span className="line-through text-slate-400 mr-1.5">{checkoutPkg.price}</span>
+                  <strong className="text-orange-600">
+                    Rp{appliedPromo.finalAmount.toLocaleString('id-ID')}
+                  </strong>
+                </>
+              ) : (
+                <strong>{checkoutPkg.price}</strong>
+              )}
             </p>
             <form onSubmit={handleCheckout} className="space-y-4">
               <div>
@@ -632,6 +687,32 @@ export default function LandingPage() {
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
                 />
                 <p className="mt-1 text-xs text-slate-500">License Key akan dikirim ke email ini.</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Kode Promo (Opsional)</label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Contoh: LAUNCH20"
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                    className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyPromo}
+                    disabled={promoLoading || !promoInput.trim()}
+                    className="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 disabled:opacity-50"
+                  >
+                    {promoLoading ? '...' : 'Pakai'}
+                  </button>
+                </div>
+                {appliedPromo && (
+                  <p className="mt-1 text-xs text-green-600 font-medium">
+                    ✓ Kode {appliedPromo.code} aktif ({appliedPromo.discountLabel})
+                  </p>
+                )}
+                {promoError && <p className="mt-1 text-xs text-red-600 font-medium">{promoError}</p>}
               </div>
               <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
                 Metode Pembayaran: <strong className="text-slate-900">QRIS</strong> (Semua E-Wallet &amp; M-Banking)

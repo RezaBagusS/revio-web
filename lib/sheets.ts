@@ -99,3 +99,15 @@ export async function findTransactionByOrderId(orderId: string): Promise<Transac
 export async function updateTransactionStatus(rowIndex: number, status: string): Promise<void> {
   await callAppsScript<void>('updateTransactionStatus', { rowIndex, status });
 }
+
+export interface PromoRecord {
+  code: string;
+  type: 'PERCENT' | 'FIXED';
+  value: number;
+  active: boolean;
+  expiresAt: string;
+}
+
+export async function findPromoByCode(code: string): Promise<PromoRecord | null> {
+  return callAppsScript<PromoRecord | null>('findPromoByCode', { code });
+}
