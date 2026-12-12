@@ -42,7 +42,12 @@ async function callAppsScript<T>(action: string, payload: Record<string, unknown
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action, secret, ...payload }),
+    body: JSON.stringify({
+      action,
+      secret,
+      sheetSuffix: process.env.SHEET_SUFFIX || '',
+      ...payload,
+    }),
     redirect: 'follow',
   });
 
