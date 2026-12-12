@@ -39,13 +39,20 @@ async function callAppsScript<T>(action: string, payload: Record<string, unknown
     throw new Error('Missing GOOGLE_APPS_SCRIPT_URL in environment variables.');
   }
 
+  const suffix =
+    process.env.SHEET_SUFFIX !== undefined
+      ? process.env.SHEET_SUFFIX
+      : process.env.VERCEL_ENV === 'preview'
+        ? ' - STG'
+        : '';
+
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       action,
       secret,
-      sheetSuffix: process.env.SHEET_SUFFIX || '',
+      sheetSuffix: suffix,
       ...payload,
     }),
     redirect: 'follow',
