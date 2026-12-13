@@ -36,7 +36,7 @@ const FAQS = [
   },
   {
     q: 'Bagaimana cara mendapatkan License Key setelah bayar?',
-    a: 'Setelah pembayaran melalui QRIS, Virtual Account, atau E-Wallet berhasil diverifikasi otomatis oleh Duitku, License Key langsung dikirim ke email Anda dalam hitungan detik.',
+    a: 'Setelah pembayaran melalui QRIS berhasil diverifikasi otomatis oleh Duitku, License Key langsung dikirim ke email Anda dalam hitungan detik.',
   },
   {
     q: 'Bisakah saya mencoba gratis sebelum membeli paket?',
@@ -298,7 +298,7 @@ export default function LandingPage() {
               </a>
             </div>
             <p className="mt-4 text-xs md:text-sm text-slate-500 font-medium">
-              QRIS &amp; VA • Tanpa Langganan • Kredit Tidak Hangus
+              QRIS Instan • Tanpa Langganan • Kredit Tidak Hangus
             </p>
           </div>
         </section>
