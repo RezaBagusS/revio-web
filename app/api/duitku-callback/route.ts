@@ -19,12 +19,22 @@ export async function POST(req: NextRequest) {
     const resultCode = String(formData.get('resultCode') || '');
     const signature = String(formData.get('signature') || '');
 
+    console.log('Duitku callback received:', {
+      merchantOrderId,
+      amount,
+      resultCode,
+      vercelEnv: process.env.VERCEL_ENV,
+      sheetSuffix: process.env.SHEET_SUFFIX,
+    });
+
     if (!verifyDuitkuCallbackSignature(merchantCode, amount, merchantOrderId, signature)) {
+      console.error('Duitku callback invalid signature:', { merchantOrderId });
       return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
     }
 
     const tx = await findTransactionByOrderId(merchantOrderId);
     if (!tx || tx.status === 'PAID') {
+      console.warn('Duitku callback skipped:', { merchantOrderId, found: !!tx, status: tx?.status });
       return new NextResponse('OK', { status: 200 });
     }
 
