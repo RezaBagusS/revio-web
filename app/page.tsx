@@ -283,6 +283,14 @@ export default function LandingPage() {
                 Coba 3 Kredit Gratis
               </a>
               <a
+                href="https://chromewebstore.google.com/detail/paomboanchbladamdaaljkiidhbhdgfl"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-semibold px-6 py-3.5 rounded-xl transition flex items-center justify-center gap-2"
+              >
+                Install Ekstensi Chrome
+              </a>
+              <a
                 href="#fitur"
                 className="w-full sm:w-auto bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold px-6 py-3.5 rounded-xl transition"
               >
