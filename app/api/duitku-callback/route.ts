@@ -1,14 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyDuitkuCallbackSignature } from '@/lib/duitku';
-import {
-  createUser,
-  findTransactionByOrderId,
-  findUserByEmail,
-  generateLicenseKey,
-  updateTransactionStatus,
-  updateUserCreditsAndLastUsed,
-} from '@/lib/sheets';
-import { sendLicenseEmail } from '@/lib/resend';
+import { fulfillPaymentEvent } from '@/lib/payment';
 
 export async function POST(req: NextRequest) {
   try {
@@ -32,41 +24,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
     }
 
-    const tx = await findTransactionByOrderId(merchantOrderId);
-    if (!tx || tx.status === 'PAID') {
-      console.warn('Duitku callback skipped:', { merchantOrderId, found: !!tx, status: tx?.status });
-      return new NextResponse('OK', { status: 200 });
-    }
+    const result = await fulfillPaymentEvent({
+      orderId: merchantOrderId,
+      amount: Number(amount),
+      status: resultCode === '00' ? 'PAID' : 'FAILED',
+      source: 'duitku',
+    });
 
-    if (Number(amount) !== tx.amount) {
-      return NextResponse.json({ error: 'Amount mismatch' }, { status: 400 });
-    }
-
-    if (resultCode === '00') {
-      await updateTransactionStatus(tx.rowIndex, 'PAID');
-
-      const existingUser = await findUserByEmail(tx.email);
-      let licenseKey: string;
-      let totalCredits: number;
-
-      if (existingUser) {
-        licenseKey = existingUser.licenseKey;
-        totalCredits = existingUser.remainingCredits + tx.creditsAdded;
-        await updateUserCreditsAndLastUsed(existingUser.rowIndex, totalCredits);
-      } else {
-        licenseKey = generateLicenseKey();
-        totalCredits = tx.creditsAdded;
-        await createUser(licenseKey, tx.email, totalCredits);
-      }
-
-      await sendLicenseEmail({
-        to: tx.email,
-        licenseKey,
-        creditsAdded: tx.creditsAdded,
-        totalCredits,
-      });
-    } else {
-      await updateTransactionStatus(tx.rowIndex, 'FAILED');
+    if (!result.ok) {
+      return NextResponse.json({ error: result.error }, { status: result.status });
     }
 
     return new NextResponse('OK', { status: 200 });

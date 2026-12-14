@@ -36,7 +36,7 @@ const FAQS = [
   },
   {
     q: 'Bagaimana cara mendapatkan License Key setelah bayar?',
-    a: 'Setelah pembayaran melalui QRIS berhasil diverifikasi otomatis oleh Duitku, License Key langsung dikirim ke email Anda dalam hitungan detik.',
+    a: 'Setelah pembayaran melalui QRIS berhasil diverifikasi otomatis, License Key langsung dikirim ke email Anda dalam hitungan detik.',
   },
   {
     q: 'Bisakah saya mencoba gratis sebelum membeli paket?',
@@ -817,7 +817,7 @@ export default function LandingPage() {
                   ) : (
                     <ShieldCheck className="w-4 h-4" />
                   )}
-                  Lanjut ke Pembayaran (Duitku)
+                  Lanjut ke Pembayaran (QRIS)
                 </button>
               )}
             </form>

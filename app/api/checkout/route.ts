@@ -5,7 +5,7 @@ import {
   hasUsedPromo,
   updateTransactionStatus,
 } from '@/lib/sheets';
-import { createDuitkuInvoice } from '@/lib/duitku';
+import { createPaymentInvoice } from '@/lib/payment';
 import { applyPromoCode, PACKAGES } from '@/lib/promo';
 
 const checkoutRateMap = new Map<string, { count: number; resetAt: number }>();
@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
     const orderId = `INV-${Date.now()}`;
     const finalAmount = promoResult.valid ? promoResult.finalAmount : pkg.amount;
 
-    const invoice = await createDuitkuInvoice({
+    const invoice = await createPaymentInvoice({
       orderId,
       amount: finalAmount,
       productDetails: pkg.name,
